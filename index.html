@@ -1,506 +1,393 @@
 <!DOCTYPE html>
-<html lang="id" class="dark">
+<html lang="id">
   <head>
     <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>StockCalc Pro - Professional Suite</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+    <title>StockPulse Calc - Suite Kalkulator Portofolio Saham IHSG</title>
+    <script>
+      (function () {
+        const saved = localStorage.getItem("stock_theme");
+        const isMobile = window.innerWidth < 768;
+        const theme = saved || (isMobile ? "dark" : "light");
+        if (theme === "light") {
+          document.documentElement.classList.add("light");
+          document.documentElement.classList.remove("dark");
+        } else {
+          document.documentElement.classList.add("dark");
+          document.documentElement.classList.remove("light");
+        }
+      })();
+    </script>
     <script src="https://cdn.tailwindcss.com"></script>
-    <link
-      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css"
-      rel="stylesheet"
-    />
+    <script>
+      tailwind.config = { darkMode: 'class' }
+    </script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" rel="stylesheet" />
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
-    <style>
-      @import url("https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700&display=swap");
-      body {
-        font-family: "Plus Jakarta Sans", sans-serif;
-        scroll-behavior: smooth;
-      }
-      .dark-glass {
-        background: rgba(30, 41, 59, 0.7);
-        backdrop-filter: blur(12px);
-        border: 1px solid rgba(255, 255, 255, 0.1);
-      }
-      .tab-active {
-        border-bottom: 3px solid #60a5fa;
-        color: #60a5fa;
-      }
-      #settingsModal {
-        display: none;
-      }
-      #settingsModal.active {
-        display: flex;
-        animation: fadeIn 0.2s ease-out;
-      }
-      @keyframes fadeIn {
-        from {
-          opacity: 0;
-        }
-        to {
-          opacity: 1;
-        }
-      }
-      @keyframes slideUp {
-        from {
-          transform: translateY(20px);
-          opacity: 0;
-        }
-        to {
-          transform: translateY(0);
-          opacity: 1;
-        }
-      }
-      .modal-card {
-        animation: slideUp 0.3s ease-out forwards;
-      }
-      .input-field {
-        width: 100%;
-        background: #1e293b;
-        border: 1px solid #334155;
-        padding: 0.75rem;
-        border-radius: 0.75rem;
-        color: white;
-        outline: none;
-        transition: border-color 0.2s;
-      }
-      .input-field:focus {
-        border-color: #3b82f6;
-      }
-      .no-scrollbar::-webkit-scrollbar {
-        display: none;
-      }
-      canvas {
-        max-width: 100% !important;
-        height: auto !important;
-      }
-    </style>
+    <link rel="icon" type="image/svg+xml" href="favicon.svg" />
+    <link rel="stylesheet" href="css/style.css" />
   </head>
-  <body
-    class="bg-gradient-to-br from-gray-900 via-slate-800 to-black min-h-screen text-slate-200 pb-20"
-  >
-    <nav class="p-6">
-      <div class="max-w-6xl mx-auto flex justify-between items-center">
-        <h1 class="text-2xl font-bold flex items-center gap-3">
-          <i class="fa-solid fa-chart-line text-blue-400"></i>
-          <span
-            class="bg-clip-text text-transparent bg-gradient-to-r from-blue-400 to-indigo-400"
-            >Menolak Miskin</span
-          >
-        </h1>
-        <button
-          onclick="toggleSettings(true)"
-          class="w-10 h-10 flex items-center justify-center rounded-full bg-slate-800 border border-slate-700 hover:bg-slate-700 transition"
-        >
-          <i class="fa-solid fa-gear text-lg text-slate-300"></i>
-        </button>
-      </div>
-    </nav>
+  <body>
+    <header class="enterprise-header sticky top-0 z-40">
+      <div class="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 h-14 sm:h-16 flex items-center justify-between">
+        <a href="https://monitor-stocks.vercel.app" class="flex items-center gap-2">
+          <div class="flex flex-col">
+            <div class="flex items-center gap-1.5">
+              <span class="text-sm sm:text-base font-extrabold tracking-tight font-mono-num">StockPulse</span>
+              <span class="badge-brand">CALC</span>
+            </div>
+            <span class="text-[9px] sm:text-[10px] text-[#2a835f] dark:text-[#8bbb92] font-semibold tracking-wider uppercase font-mono-num">Portfolio & Trading Suite</span>
+          </div>
+        </a>
 
-    <main class="max-w-6xl mx-auto px-4 space-y-8">
-      <div class="dark-glass rounded-3xl overflow-hidden shadow-2xl">
-        <div
-          class="flex overflow-x-auto border-b border-slate-700 bg-slate-800/40 no-scrollbar"
-        >
-          <button
-            onclick="openTab('profit')"
-            id="btn-profit"
-            class="tab-btn px-6 py-4 text-xs font-bold flex-shrink-0 tab-active"
-          >
-            PROFIT/LOSS
+        <div class="flex items-center gap-1.5 sm:gap-2.5">
+          <button type="button" onclick="toggleTheme()" class="btn-enterprise-secondary" title="Ganti Tema">
+            <span id="themeText">Tema</span>
           </button>
-          <button
-            onclick="openTab('avg')"
-            id="btn-avg"
-            class="tab-btn px-6 py-4 text-xs font-bold flex-shrink-0 text-slate-500"
-          >
-            AVG DOWN
+          <a href="https://monitor-stocks.vercel.app" target="_blank" class="hidden sm:inline-flex btn-enterprise-secondary">
+            <span>Analisis</span>
+          </a>
+          <a href="https://monitor-stocks.vercel.app/screener" target="_blank" class="hidden sm:inline-flex btn-enterprise-secondary">
+            <span>Screener</span>
+          </a>
+          <button type="button" onclick="toggleSettings(true)" class="btn-enterprise-secondary" title="Pengaturan Fee Broker">
+            <span>Fee</span>
           </button>
-          <button
-            onclick="openTab('position')"
-            id="btn-position"
-            class="tab-btn px-6 py-4 text-xs font-bold flex-shrink-0 text-slate-500"
-          >
+        </div>
+      </div>
+    </header>
+
+    <main class="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 py-4 sm:py-6 space-y-4 sm:space-y-6 flex-1 w-full">
+      <div class="enterprise-nav-pill-wrapper no-scrollbar">
+        <div class="enterprise-nav-pill-group">
+          <button type="button" onclick="openTab('profit')" id="btn-profit" class="enterprise-nav-tab active">
+            PROFIT / LOSS
+          </button>
+          <button type="button" onclick="openTab('avg')" id="btn-avg" class="enterprise-nav-tab">
+            AVERAGE DOWN
+          </button>
+          <button type="button" onclick="openTab('position')" id="btn-position" class="enterprise-nav-tab">
             POSITION SIZING
           </button>
-          <button
-            onclick="openTab('dividend')"
-            id="btn-dividend"
-            class="tab-btn px-6 py-4 text-xs font-bold flex-shrink-0 text-slate-500"
-          >
-            DIVIDEND
+          <button type="button" onclick="openTab('dividend')" id="btn-dividend" class="enterprise-nav-tab">
+            DIVIDEN
           </button>
-          <button
-            onclick="openTab('compound')"
-            id="btn-compound"
-            class="tab-btn px-6 py-4 text-xs font-bold flex-shrink-0 text-slate-500"
-          >
+          <button type="button" onclick="openTab('compound')" id="btn-compound" class="enterprise-nav-tab">
             COMPOUNDING
           </button>
         </div>
+      </div>
 
-        <div class="p-6 md:p-10">
-          <div id="profit" class="tab-content">
-            <div class="grid md:grid-cols-3 gap-8">
-              <div class="space-y-4">
-                <h3 class="text-lg font-bold text-white mb-4">
-                  Kalkulasi Jual/Beli
-                </h3>
-                <div class="grid grid-cols-2 gap-4">
+      <div class="enterprise-card p-4 sm:p-6 lg:p-8">
+        <div id="profit" class="tab-content">
+          <div class="grid lg:grid-cols-12 gap-5 sm:gap-6">
+            <div class="lg:col-span-4 space-y-3.5 sm:space-y-4">
+              <div>
+                <h3 class="section-head-title">Kalkulasi Jual / Beli</h3>
+                <p class="section-head-desc">Hitung estimasi floating gain/loss serta hasil bersih setelah fee broker.</p>
+              </div>
+
+              <div class="space-y-3">
+                <div class="grid grid-cols-2 gap-2.5 sm:gap-3">
                   <div>
-                    <label
-                      class="text-[10px] font-bold text-slate-500 uppercase"
-                      >Harga Beli (Avg)</label
-                    >
-                    <input
-                      type="text"
-                      id="p_buy"
-                      inputmode="decimal"
-                      class="input-field"
-                    />
+                    <label class="form-label">Harga Beli</label>
+                    <div class="input-group">
+                      <span class="input-prefix">RP</span>
+                      <input type="text" id="p_buy" inputmode="decimal" class="form-control-enterprise input-with-prefix" placeholder="0" />
+                    </div>
                   </div>
                   <div>
-                    <label
-                      class="text-[10px] font-bold text-slate-500 uppercase"
-                      >Lot</label
-                    >
-                    <input
-                      type="text"
-                      id="p_lot"
-                      inputmode="numeric"
-                      class="input-field text-center"
-                    />
+                    <label class="form-label">Jumlah Lot</label>
+                    <div class="input-group">
+                      <input type="text" id="p_lot" inputmode="numeric" class="form-control-enterprise input-with-suffix text-center" placeholder="0" />
+                      <span class="input-suffix">LOT</span>
+                    </div>
                   </div>
                 </div>
+
                 <div>
-                  <label class="text-[10px] font-bold text-slate-500 uppercase"
-                    >Harga Jual (Market)</label
-                  >
-                  <input
-                    type="text"
-                    id="p_sell"
-                    inputmode="decimal"
-                    class="input-field"
-                  />
+                  <label class="form-label">Harga Jual / Pasar</label>
+                  <div class="input-group">
+                    <span class="input-prefix">RP</span>
+                    <input type="text" id="p_sell" inputmode="decimal" class="form-control-enterprise input-with-prefix" placeholder="0" />
+                  </div>
                 </div>
-                <button
-                  onclick="calcProfit()"
-                  class="w-full bg-blue-600 hover:bg-blue-500 py-3 rounded-xl font-bold transition"
-                >
-                  Hitung Profit
-                </button>
-              </div>
 
-              <div
-                class="bg-slate-800/30 border border-slate-700/50 rounded-3xl p-6 text-center flex flex-col justify-center"
-              >
-                <span
-                  class="text-slate-500 text-xs font-bold uppercase tracking-widest"
-                  >Floating P/L</span
-                >
-                <h2
-                  id="resProfit"
-                  class="text-3xl font-extrabold my-3 text-slate-600"
-                >
-                  Rp 0
-                </h2>
-                <div
-                  id="resPill"
-                  class="inline-block mx-auto px-4 py-1 rounded-full text-sm font-bold bg-slate-700 text-slate-400 mb-4"
-                >
-                  0.00%
-                </div>
-                <div id="netBox" class="pt-4 border-t border-slate-700 hidden">
-                  <p
-                    class="text-[10px] text-slate-500 font-bold uppercase mb-1"
-                  >
-                    Estimasi Bersih (Setelah Pajak Jual)
-                  </p>
-                  <p id="resNet" class="text-lg font-bold text-slate-300">
-                    Rp 0
-                  </p>
+                <div class="grid grid-cols-3 gap-2">
+                  <button type="button" onclick="handleProfitCalc()" class="col-span-2 btn-enterprise-primary">
+                    Hitung Profit
+                  </button>
+                  <button type="button" onclick="resetProfitCalc()" class="col-span-1 btn-enterprise-secondary justify-center text-xs font-bold font-mono-num" title="Reset Form">
+                    Reset
+                  </button>
                 </div>
               </div>
+            </div>
 
-              <div
-                class="bg-slate-800/30 border border-slate-700/50 rounded-3xl p-6 flex flex-col justify-center items-center"
-              >
+            <div class="lg:col-span-4 flex flex-col justify-between enterprise-card-subtle p-4 sm:p-5 text-center">
+              <div>
+                <span class="form-label text-center mb-1">Floating P/L</span>
+                <h2 id="resProfit" class="metric-hero text-slate-400 my-1.5 sm:my-2">Rp 0</h2>
+                <div id="resPill" class="inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-1 rounded text-xs font-bold metric-badge-neutral mb-3 sm:mb-4">0.00%</div>
+              </div>
+
+              <div class="space-y-2 pt-2.5 sm:pt-3 border-t border-slate-200 dark:border-[#1a2a46] text-left text-xs">
+                <div class="flex justify-between items-center">
+                  <span class="text-slate-500 dark:text-slate-400">Modal Gross:</span>
+                  <span id="resModalGross" class="font-bold font-mono-num">Rp 0</span>
+                </div>
+                <div class="flex justify-between items-center">
+                  <span class="text-slate-500 dark:text-slate-400">Nilai Pasar:</span>
+                  <span id="resMarketVal" class="font-bold font-mono-num">Rp 0</span>
+                </div>
+                <div id="netBox" class="hidden pt-2 border-t border-slate-200 dark:border-[#1a2a46]">
+                  <div class="flex justify-between items-center">
+                    <span class="form-label mb-0">Estimasi Bersih:</span>
+                    <span id="resNet" class="text-xs sm:text-sm font-extrabold font-mono-num">Rp 0</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="lg:col-span-4 enterprise-card-subtle p-4 sm:p-5 flex flex-col justify-center items-center min-h-[220px] sm:min-h-[250px]">
+              <div class="w-full h-full min-h-[190px] sm:min-h-[220px]">
                 <canvas id="profitChart"></canvas>
               </div>
             </div>
           </div>
+        </div>
 
-          <div id="avg" class="tab-content hidden">
-            <div class="flex justify-between items-center mb-6">
-              <h3 class="text-lg font-bold text-white">Multi-Entry Average</h3>
-              <button
-                onclick="addAvgRow()"
-                class="bg-slate-700 px-4 py-2 rounded-lg text-xs font-bold text-blue-400"
-              >
+        <div id="avg" class="tab-content hidden">
+          <div class="max-w-3xl mx-auto space-y-4 sm:space-y-5">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 sm:gap-3">
+              <div>
+                <h3 class="section-head-title">Multi-Entry Average Down</h3>
+                <p class="section-head-desc">Hitung harga rata-rata baru dari beberapa kali pembelian bertahap.</p>
+              </div>
+              <button type="button" onclick="addAvgRow()" class="btn-enterprise-secondary self-start sm:self-auto">
                 + Tambah Baris
               </button>
             </div>
-            <div id="avg-list" class="space-y-3 mb-6">
-              <div
-                class="flex gap-3 px-1 text-[10px] font-bold text-slate-500 uppercase"
-              >
+
+            <div id="avg-list" class="space-y-2">
+              <div class="flex gap-2 sm:gap-3 px-1 text-[9px] sm:text-[10px] font-bold text-[#2a835f] dark:text-[#8bbb92] uppercase tracking-wider font-mono-num">
                 <div class="flex-1">Harga Pembelian</div>
                 <div class="flex-1 text-center">Jumlah Lot</div>
-                <div class="w-10"></div>
+                <div class="w-8 sm:w-10"></div>
               </div>
-              <div class="flex gap-3 items-center">
-                <input
-                  type="text"
-                  inputmode="decimal"
-                  class="avg-p flex-1 input-field"
-                />
-                <input
-                  type="text"
-                  inputmode="numeric"
-                  class="avg-l flex-1 input-field text-center"
-                />
-                <div class="w-10"></div>
+
+              <div class="avg-row flex gap-2 sm:gap-3 items-center">
+                <div class="input-group flex-1">
+                  <span class="input-prefix">RP</span>
+                  <input type="text" inputmode="decimal" class="avg-p form-control-enterprise input-with-prefix text-right" placeholder="0" />
+                </div>
+                <div class="input-group flex-1">
+                  <input type="text" inputmode="numeric" class="avg-l form-control-enterprise input-with-suffix text-center" placeholder="0" />
+                  <span class="input-suffix">LOT</span>
+                </div>
+                <button type="button" onclick="removeAvgRow(this)" class="w-8 sm:w-10 h-8 sm:h-10 shrink-0 flex items-center justify-center rounded btn-enterprise-secondary hover:text-rose-500 text-xs font-bold transition" title="Hapus / Reset Baris">
+                  X
+                </button>
               </div>
             </div>
-            <button
-              onclick="calcAvg()"
-              class="w-full bg-indigo-600 py-3 rounded-xl font-bold"
-            >
+
+            <button type="button" onclick="handleAvgCalc()" class="btn-enterprise-primary">
               Hitung Rata-Rata
             </button>
-            <div class="mt-8 grid grid-cols-2 gap-4">
-              <div
-                class="p-4 bg-slate-800/50 rounded-2xl text-center border border-slate-700"
-              >
-                <p class="text-[10px] text-slate-500 font-bold uppercase">
-                  Avg Price Baru
-                </p>
-                <p id="resAvg" class="text-xl font-bold text-blue-400">Rp 0</p>
+
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 sm:gap-3 pt-1 sm:pt-2">
+              <div class="p-3.5 sm:p-4 enterprise-card-subtle text-center">
+                <p class="form-label text-center">Avg Price Baru</p>
+                <p id="resAvg" class="text-lg sm:text-xl font-extrabold font-mono-num mt-0.5 sm:mt-1">Rp 0</p>
               </div>
-              <div
-                class="p-4 bg-slate-800/50 rounded-2xl text-center border border-slate-700"
-              >
-                <p class="text-[10px] text-slate-500 font-bold uppercase">
-                  Total Lot
-                </p>
-                <p id="resTotalLotAvg" class="text-xl font-bold text-white">
-                  0
-                </p>
+              <div class="p-3.5 sm:p-4 enterprise-card-subtle text-center">
+                <p class="form-label text-center">Total Lot</p>
+                <p id="resTotalLotAvg" class="text-lg sm:text-xl font-extrabold font-mono-num mt-0.5 sm:mt-1">0 Lot</p>
+              </div>
+              <div class="p-3.5 sm:p-4 enterprise-card-subtle text-center">
+                <p class="form-label text-center">Total Modal</p>
+                <p id="resTotalValAvg" class="text-lg sm:text-xl font-extrabold font-mono-num mt-0.5 sm:mt-1">Rp 0</p>
               </div>
             </div>
           </div>
+        </div>
 
-          <div id="position" class="tab-content hidden">
-            <div class="grid md:grid-cols-2 gap-10">
-              <div class="space-y-4">
-                <h3 class="text-lg font-bold text-white mb-6">
-                  Money Management
-                </h3>
-                <div>
-                  <label class="text-[10px] text-slate-500 font-bold uppercase"
-                    >Total Modal</label
-                  >
-                  <input
-                    type="text"
-                    id="ps_cap"
-                    inputmode="decimal"
-                    class="input-field"
-                  />
-                </div>
-                <div>
-                  <label class="text-[10px] text-slate-500 font-bold uppercase"
-                    >Resiko per Trade (%)</label
-                  >
-                  <input
-                    type="text"
-                    id="ps_risk"
-                    inputmode="decimal"
-                    class="input-field"
-                  />
-                </div>
-                <div class="grid grid-cols-2 gap-4">
-                  <div>
-                    <label
-                      class="text-[10px] text-slate-500 font-bold uppercase"
-                      >Harga Beli</label
-                    >
-                    <input
-                      type="text"
-                      id="ps_entry"
-                      inputmode="decimal"
-                      class="input-field"
-                    />
-                  </div>
-                  <div>
-                    <label class="text-[10px] text-red-400 font-bold uppercase"
-                      >Stop Loss</label
-                    >
-                    <input
-                      type="text"
-                      id="ps_sl"
-                      inputmode="decimal"
-                      class="input-field"
-                    />
-                  </div>
-                </div>
-                <button
-                  onclick="calcPosition()"
-                  class="w-full bg-emerald-600 py-3 rounded-xl font-bold"
-                >
-                  Hitung Posisi
-                </button>
+        <div id="position" class="tab-content hidden">
+          <div class="grid lg:grid-cols-2 gap-5 sm:gap-6 max-w-4xl mx-auto">
+            <div class="space-y-3.5 sm:space-y-4">
+              <div>
+                <h3 class="section-head-title">Position Sizing & Money Management</h3>
+                <p class="section-head-desc">Kalkulasi batas lot maksimum berdasarkan toleransi risiko dan titik Stop Loss.</p>
               </div>
-              <div
-                class="bg-emerald-900/10 border border-emerald-500/20 rounded-3xl p-8 text-center flex flex-col justify-center"
-              >
-                <p class="text-slate-500 text-xs font-bold uppercase mb-2">
-                  Maksimal Pembelian
-                </p>
-                <h2
-                  id="resMaxLot"
-                  class="text-5xl font-extrabold text-emerald-400 mb-2"
-                >
-                  0 Lot
-                </h2>
-                <p
-                  id="resRiskAmount"
-                  class="text-sm text-red-400 font-medium tracking-tight"
-                >
-                  Resiko Kerugian: Rp 0
-                </p>
+
+              <div class="space-y-2.5 sm:space-y-3">
+                <div>
+                  <label class="form-label">Total Modal Trading</label>
+                  <div class="input-group">
+                    <span class="input-prefix">RP</span>
+                    <input type="text" id="ps_cap" inputmode="decimal" class="form-control-enterprise input-with-prefix" placeholder="0" />
+                  </div>
+                </div>
+
+                <div>
+                  <div class="flex justify-between items-center mb-1">
+                    <label class="form-label mb-0">Risiko per Trade (%)</label>
+                    <div class="flex gap-1">
+                      <button type="button" onclick="setRiskPreset(1)" class="btn-preset">1%</button>
+                      <button type="button" onclick="setRiskPreset(2)" class="btn-preset">2%</button>
+                      <button type="button" onclick="setRiskPreset(5)" class="btn-preset">5%</button>
+                    </div>
+                  </div>
+                  <div class="input-group">
+                    <input type="text" id="ps_risk" inputmode="decimal" class="form-control-enterprise input-with-suffix" placeholder="0" />
+                    <span class="input-suffix">%</span>
+                  </div>
+                </div>
+
+                <div class="grid grid-cols-2 gap-2.5 sm:gap-3">
+                  <div>
+                    <label class="form-label">Harga Entry</label>
+                    <div class="input-group">
+                      <span class="input-prefix">RP</span>
+                      <input type="text" id="ps_entry" inputmode="decimal" class="form-control-enterprise input-with-prefix" placeholder="0" />
+                    </div>
+                  </div>
+                  <div>
+                    <label class="form-label form-label-danger">Stop Loss (SL)</label>
+                    <div class="input-group">
+                      <span class="input-prefix">RP</span>
+                      <input type="text" id="ps_sl" inputmode="decimal" class="form-control-enterprise input-with-prefix" placeholder="0" />
+                    </div>
+                  </div>
+                </div>
+
+                <div class="grid grid-cols-3 gap-2">
+                  <button type="button" onclick="handlePositionCalc()" class="col-span-2 btn-enterprise-primary">
+                    Hitung Posisi
+                  </button>
+                  <button type="button" onclick="resetPositionCalc()" class="col-span-1 btn-enterprise-secondary justify-center text-xs font-bold font-mono-num" title="Reset Form">
+                    Reset
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            <div class="enterprise-card-subtle p-5 sm:p-6 text-center flex flex-col justify-center items-center">
+              <span class="form-label text-center mb-1">Maksimal Pembelian</span>
+              <h2 id="resMaxLot" class="metric-hero mb-1.5 sm:mb-2">0 Lot</h2>
+              <div class="space-y-1 sm:space-y-1.5">
+                <p id="resRiskAmount" class="text-xs text-rose-500 font-semibold font-mono-num">Toleransi Risiko: Rp 0</p>
+                <p id="resPosVal" class="text-xs text-slate-500 dark:text-slate-400 font-mono-num">Total Nilai Posisi: Rp 0</p>
               </div>
             </div>
           </div>
+        </div>
 
-          <div id="dividend" class="tab-content hidden">
-            <div class="grid md:grid-cols-2 gap-10">
-              <div class="space-y-4">
-                <h3 class="text-lg font-bold text-white mb-6">
-                  Kalkulator Dividen
-                </h3>
-                <div>
-                  <label class="text-[10px] text-slate-500 font-bold uppercase"
-                    >Harga Beli</label
-                  >
-                  <input
-                    type="text"
-                    id="div_price"
-                    inputmode="decimal"
-                    class="input-field"
-                  />
-                </div>
-                <div>
-                  <label class="text-[10px] text-slate-500 font-bold uppercase"
-                    >DPS (Dividen per Saham)</label
-                  >
-                  <input
-                    type="text"
-                    id="div_dps"
-                    inputmode="decimal"
-                    class="input-field"
-                  />
-                </div>
-                <div>
-                  <label class="text-[10px] text-slate-500 font-bold uppercase"
-                    >Jumlah Lot</label
-                  >
-                  <input
-                    type="text"
-                    id="div_lot"
-                    inputmode="numeric"
-                    class="input-field text-center"
-                  />
-                </div>
-                <button
-                  onclick="calcDiv()"
-                  class="w-full bg-amber-600 py-3 rounded-xl font-bold"
-                >
-                  Cek Dividen
-                </button>
+        <div id="dividend" class="tab-content hidden">
+          <div class="grid lg:grid-cols-2 gap-5 sm:gap-6 max-w-4xl mx-auto">
+            <div class="space-y-3.5 sm:space-y-4">
+              <div>
+                <h3 class="section-head-title">Kalkulator Dividen & Yield</h3>
+                <p class="section-head-desc">Hitung proyeksi dividen tunai dan persentase dividend yield saham.</p>
               </div>
-              <div
-                class="bg-amber-900/10 border border-amber-500/20 rounded-3xl p-8 text-center flex flex-col justify-center"
-              >
-                <p class="text-slate-500 text-xs font-bold uppercase mb-2">
-                  Estimasi Dividen Cair
-                </p>
-                <h2
-                  id="resDivCash"
-                  class="text-3xl font-extrabold text-amber-400 mb-2"
-                >
-                  Rp 0
-                </h2>
-                <p
-                  id="resDivYield"
-                  class="text-sm text-slate-400 font-bold uppercase"
-                >
-                  Yield: 0.00%
-                </p>
+
+              <div class="space-y-2.5 sm:space-y-3">
+                <div>
+                  <label class="form-label">Harga Beli / Rata-Rata</label>
+                  <div class="input-group">
+                    <span class="input-prefix">RP</span>
+                    <input type="text" id="div_price" inputmode="decimal" class="form-control-enterprise input-with-prefix" placeholder="0" />
+                  </div>
+                </div>
+
+                <div>
+                  <label class="form-label">DPS (Dividen per Saham)</label>
+                  <div class="input-group">
+                    <span class="input-prefix">RP</span>
+                    <input type="text" id="div_dps" inputmode="decimal" class="form-control-enterprise input-with-prefix" placeholder="0" />
+                  </div>
+                </div>
+
+                <div>
+                  <label class="form-label">Jumlah Kepemilikan Lot</label>
+                  <div class="input-group">
+                    <input type="text" id="div_lot" inputmode="numeric" class="form-control-enterprise input-with-suffix text-center" placeholder="0" />
+                    <span class="input-suffix">LOT</span>
+                  </div>
+                </div>
+
+                <div class="grid grid-cols-3 gap-2">
+                  <button type="button" onclick="handleDividendCalc()" class="col-span-2 btn-enterprise-primary">
+                    Hitung Dividen
+                  </button>
+                  <button type="button" onclick="resetDividendCalc()" class="col-span-1 btn-enterprise-secondary justify-center text-xs font-bold font-mono-num" title="Reset Form">
+                    Reset
+                  </button>
+                </div>
               </div>
             </div>
-          </div>
 
-          <div id="compound" class="tab-content hidden">
-            <div class="grid md:grid-cols-3 gap-8">
-              <div class="space-y-4">
-                <h3 class="text-lg font-bold text-white mb-4">Compounding</h3>
+            <div class="enterprise-card-subtle p-5 sm:p-6 text-center flex flex-col justify-center items-center">
+              <span class="form-label text-center mb-1">Estimasi Dividen Cair</span>
+              <h2 id="resDivCash" class="metric-hero mb-2 sm:mb-3">Rp 0</h2>
+              <div id="resDivYield" class="inline-flex items-center gap-1 px-3 py-1 rounded text-xs font-bold badge-brand">Dividend Yield: 0.00%</div>
+            </div>
+          </div>
+        </div>
+
+        <div id="compound" class="tab-content hidden">
+          <div class="grid lg:grid-cols-12 gap-5 sm:gap-6">
+            <div class="lg:col-span-4 space-y-3.5 sm:space-y-4">
+              <div>
+                <h3 class="section-head-title">Simulasi Compounding</h3>
+                <p class="section-head-desc">Simulasikan proyeksi pertumbuhan aset dengan return bunga majemuk tahunan.</p>
+              </div>
+
+              <div class="space-y-2.5 sm:space-y-3">
                 <div>
-                  <label class="text-[10px] text-slate-500 font-bold uppercase"
-                    >Modal Awal</label
-                  >
-                  <input
-                    type="text"
-                    id="comp_init"
-                    inputmode="decimal"
-                    class="input-field"
-                  />
-                </div>
-                <div class="grid grid-cols-2 gap-4">
-                  <div>
-                    <label
-                      class="text-[10px] text-slate-500 font-bold uppercase"
-                      >% Per Tahun</label
-                    >
-                    <input
-                      type="text"
-                      id="comp_rate"
-                      inputmode="decimal"
-                      class="input-field"
-                    />
-                  </div>
-                  <div>
-                    <label
-                      class="text-[10px] text-slate-500 font-bold uppercase"
-                      >Tahun</label
-                    >
-                    <input
-                      type="text"
-                      id="comp_year"
-                      inputmode="numeric"
-                      class="input-field text-center"
-                    />
+                  <label class="form-label">Modal Awal</label>
+                  <div class="input-group">
+                    <span class="input-prefix">RP</span>
+                    <input type="text" id="comp_init" inputmode="decimal" class="form-control-enterprise input-with-prefix" placeholder="0" />
                   </div>
                 </div>
-                <button
-                  onclick="calcComp()"
-                  class="w-full bg-purple-600 py-3 rounded-xl font-bold transition"
-                >
-                  Mulai Simulasi
-                </button>
-                <div class="pt-4 border-t border-slate-700">
-                  <p class="text-[10px] text-slate-500 font-bold uppercase">
-                    Total Akhir
-                  </p>
-                  <h2
-                    id="resComp"
-                    class="text-2xl font-extrabold text-purple-400"
-                  >
-                    Rp 0
-                  </h2>
+
+                <div class="grid grid-cols-2 gap-2.5 sm:gap-3">
+                  <div>
+                    <label class="form-label">Return (% / Thn)</label>
+                    <div class="input-group">
+                      <input type="text" id="comp_rate" inputmode="decimal" class="form-control-enterprise input-with-suffix text-center" placeholder="0" />
+                      <span class="input-suffix">%</span>
+                    </div>
+                  </div>
+                  <div>
+                    <label class="form-label">Durasi (Tahun)</label>
+                    <div class="input-group">
+                      <input type="text" id="comp_year" inputmode="numeric" class="form-control-enterprise input-with-suffix text-center" placeholder="0" />
+                      <span class="input-suffix">THN</span>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="grid grid-cols-3 gap-2">
+                  <button type="button" onclick="handleCompoundingCalc()" class="col-span-2 btn-enterprise-primary">
+                    Mulai Simulasi
+                  </button>
+                  <button type="button" onclick="resetCompoundingCalc()" class="col-span-1 btn-enterprise-secondary justify-center text-xs font-bold font-mono-num" title="Reset Form">
+                    Reset
+                  </button>
+                </div>
+
+                <div class="pt-2.5 sm:pt-3 border-t border-slate-200 dark:border-[#1a2a46]">
+                  <span class="form-label">Total Aset Akhir</span>
+                  <h2 id="resComp" class="text-xl sm:text-2xl font-extrabold font-mono-num mt-0.5">Rp 0</h2>
+                  <p id="resCompGain" class="text-xs text-slate-500 dark:text-slate-400 font-mono-num mt-0.5"></p>
                 </div>
               </div>
-              <div
-                class="md:col-span-2 bg-slate-800/50 rounded-3xl p-6 flex flex-col justify-center items-center"
-              >
+            </div>
+
+            <div class="lg:col-span-8 enterprise-card-subtle p-4 sm:p-5 flex flex-col justify-center items-center min-h-[220px] sm:min-h-[260px]">
+              <div class="w-full h-full min-h-[190px] sm:min-h-[220px]">
                 <canvas id="compoundChart"></canvas>
               </div>
             </div>
@@ -508,335 +395,99 @@
         </div>
       </div>
 
-      <div class="dark-glass rounded-3xl p-8 shadow-2xl">
-        <h3 class="text-xl font-bold text-white flex items-center gap-2 mb-6">
-          <i class="fa-solid fa-list-check text-blue-400"></i> Watchlist
-          Pantauan
-        </h3>
-        <div class="grid md:grid-cols-4 gap-4 mb-8">
-          <input
-            type="text"
-            id="ws_code"
-            class="input-field md:col-span-1 uppercase"
-            placeholder="KODE"
-          />
-          <input
-            type="text"
-            id="ws_target"
-            inputmode="decimal"
-            class="input-field md:col-span-2"
-            placeholder="TARGET HARGA"
-          />
-          <button
-            onclick="addToWatchlist()"
-            class="bg-blue-600 hover:bg-blue-500 text-white font-bold py-3 px-6 rounded-xl transition"
-          >
-            TAMBAH
-          </button>
+      <div class="enterprise-card p-4 sm:p-6">
+        <div class="mb-3.5 sm:mb-4">
+          <h3 class="section-head-title">Watchlist Pantauan Target</h3>
+          <p class="section-head-desc">Catat target harga saham pantauan Anda. Tersimpan otomatis di browser lokal.</p>
         </div>
-        <div
-          id="watchlist-container"
-          class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"
-        ></div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-12 gap-2 sm:gap-2.5 mb-3.5 sm:mb-4">
+          <div class="sm:col-span-4">
+            <input type="text" id="ws_code" class="form-control-enterprise uppercase font-bold text-center sm:text-left" placeholder="KODE SAHAM (MISAL: BBCA)" />
+          </div>
+          <div class="sm:col-span-5">
+            <div class="input-group">
+              <span class="input-prefix">RP</span>
+              <input type="text" id="ws_target" inputmode="decimal" class="form-control-enterprise input-with-prefix font-semibold" placeholder="TARGET HARGA" />
+            </div>
+          </div>
+          <div class="sm:col-span-3">
+            <button type="button" onclick="handleAddWatchlist()" class="btn-enterprise-primary h-full py-2.5 text-xs">
+              Tambah
+            </button>
+          </div>
+        </div>
+
+        <div id="watchlist-container" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2 sm:gap-2.5"></div>
       </div>
     </main>
 
-    <div
-      id="settingsModal"
-      class="fixed inset-0 z-50 items-center justify-center p-4 bg-black/60 backdrop-blur-sm"
-    >
-      <div
-        class="modal-card w-full max-w-md bg-slate-800 border border-slate-700 rounded-3xl shadow-2xl overflow-hidden"
-      >
-        <div
-          class="p-6 border-b border-slate-700 flex justify-between items-center"
-        >
-          <h3 class="text-xl font-bold text-white flex items-center gap-2">
-            <i class="fa-solid fa-sliders text-blue-400"></i> Pengaturan Fee
-          </h3>
-          <button
-            onclick="toggleSettings(false)"
-            class="text-slate-400 hover:text-white transition"
-          >
-            <i class="fa-solid fa-xmark text-xl"></i>
+    <div id="settingsModal" class="fixed inset-0 z-50 items-center justify-center p-3 sm:p-4 bg-black/70 backdrop-blur-sm">
+      <div class="modal-content w-full max-w-md overflow-hidden">
+        <div class="p-4 sm:p-5 border-b border-slate-200 dark:border-[#223454] flex justify-between items-center">
+          <h3 class="section-head-title">Pengaturan Fee Broker</h3>
+          <button type="button" onclick="toggleSettings(false)" class="w-7 h-7 flex items-center justify-center rounded btn-enterprise-secondary text-xs">
+            Tutup
           </button>
         </div>
-        <div class="p-8 space-y-6 text-center">
-          <div class="grid grid-cols-2 gap-4">
+
+        <div class="p-4 sm:p-6 space-y-3.5 sm:space-y-4">
+          <p class="text-xs text-slate-500 dark:text-slate-400">
+            Sesuaikan persentase komisi broker Anda untuk perhitungan estimasi profit bersih yang lebih akurat.
+          </p>
+
+          <div class="grid grid-cols-2 gap-2.5 sm:gap-3">
             <div>
-              <label
-                class="text-[10px] text-slate-500 font-bold uppercase mb-2 block"
-                >Fee Beli (%)</label
-              >
-              <input
-                type="text"
-                id="set_fee_buy"
-                class="input-field text-center font-bold text-blue-400"
-              />
+              <label class="form-label text-center">Fee Beli (%)</label>
+              <div class="input-group">
+                <input type="text" id="set_fee_buy" inputmode="decimal" class="form-control-enterprise input-with-suffix text-center" placeholder="0.15" />
+                <span class="input-suffix">%</span>
+              </div>
             </div>
             <div>
-              <label
-                class="text-[10px] text-slate-500 font-bold uppercase mb-2 block"
-                >Fee Jual (%)</label
-              >
-              <input
-                type="text"
-                id="set_fee_sell"
-                class="input-field text-center font-bold text-red-400"
-              />
+              <label class="form-label form-label-danger text-center">Fee Jual (%)</label>
+              <div class="input-group">
+                <input type="text" id="set_fee_sell" inputmode="decimal" class="form-control-enterprise input-with-suffix text-center" placeholder="0.25" />
+                <span class="input-suffix">%</span>
+              </div>
             </div>
           </div>
-          <button
-            onclick="saveSettings()"
-            class="w-full bg-blue-600 hover:bg-blue-500 text-white font-extrabold py-4 rounded-xl transition"
-          >
-            SIMPAN
+
+          <button type="button" onclick="document.getElementById('set_fee_buy').value = '0.15'; document.getElementById('set_fee_sell').value = '0.25';" class="w-full py-2 rounded btn-enterprise-secondary text-xs font-mono-num font-semibold text-[#2a835f] dark:text-[#8bbb92]">
+            Preset Standar (0.15% / 0.25%)
+          </button>
+
+          <button type="button" onclick="handleSaveSettings()" class="btn-enterprise-primary">
+            Simpan Pengaturan
           </button>
         </div>
       </div>
     </div>
 
-    <script>
-      let fees = { buy: 0.15, sell: 0.25 };
-      let compoundingChart = null;
-      let pChart = null;
-      let watchlist = [];
+    <footer class="border-t border-slate-200 dark:border-[#223454] bg-slate-100 dark:bg-[#080d1a] py-5 sm:py-6 text-center text-xs text-slate-500 transition-colors">
+      <div class="max-w-7xl mx-auto px-4 space-y-2">
+        <div class="flex flex-wrap items-center justify-center gap-4 sm:gap-6 text-[#2a835f] dark:text-[#8bbb92] font-mono-num text-xs">
+          <a href="https://monitor-stocks.vercel.app" target="_blank" class="hover:underline transition">
+            StockPulse Pro Analisis
+          </a>
+          <a href="https://monitor-stocks.vercel.app/screener" target="_blank" class="hover:underline transition">
+            Full IHSG Screener
+          </a>
+        </div>
+        <p class="max-w-2xl mx-auto text-[10px] sm:text-[11px] text-slate-500">
+          Disclaimer: Alat kalkulasi ini disediakan untuk tujuan edukasi dan simulasi perhitungan trading/investasi saham. Seluruh keputusan transaksi berada sepenuhnya pada tanggung jawab pengguna.
+        </p>
+        <p class="text-[9px] sm:text-[10px] text-slate-400 dark:text-slate-600 font-mono-num">
+          StockPulse Calc &bull; Ekosistem Analisis & Portofolio Saham IHSG
+        </p>
+      </div>
+    </footer>
 
-      function parseVal(val) {
-        if (!val) return 0;
-        let s = val
-          .toString()
-          .replace(/,/g, ".")
-          .replace(/[^0-9.]/g, "");
-        return parseFloat(s) || 0;
-      }
-
-      const fmt = (v) => "Rp " + Math.round(v).toLocaleString("id-ID");
-      const fmtDec = (v) =>
-        v.toLocaleString("id-ID", {
-          minimumFractionDigits: 2,
-          maximumFractionDigits: 2,
-        });
-
-      function toggleSettings(show) {
-        const modal = document.getElementById("settingsModal");
-        if (show) modal.classList.add("active");
-        else modal.classList.remove("active");
-      }
-
-      function saveSettings() {
-        fees.buy = parseVal(document.getElementById("set_fee_buy").value);
-        fees.sell = parseVal(document.getElementById("set_fee_sell").value);
-        localStorage.setItem("stock_fees", JSON.stringify(fees));
-        toggleSettings(false);
-      }
-
-      function openTab(name) {
-        document
-          .querySelectorAll(".tab-content")
-          .forEach((t) => t.classList.add("hidden"));
-        document
-          .querySelectorAll(".tab-btn")
-          .forEach((b) => b.classList.remove("tab-active", "text-blue-400"));
-        document.getElementById(name).classList.remove("hidden");
-        document
-          .getElementById("btn-" + name)
-          .classList.add("tab-active", "text-blue-400");
-      }
-
-      // --- PROFIT/LOSS + CHART ---
-      function calcProfit() {
-        const b = parseVal(document.getElementById("p_buy").value);
-        const l = parseVal(document.getElementById("p_lot").value);
-        const s = parseVal(document.getElementById("p_sell").value);
-        if (!b || !l) return;
-
-        const modalGross = b * l * 100;
-        const marketValue = s * l * 100;
-        const floatingProfit = marketValue - modalGross;
-        const floatingPct = (floatingProfit / modalGross) * 100;
-        const feeJualAmount = marketValue * (fees.sell / 100);
-        const netProfit = marketValue - modalGross - feeJualAmount;
-
-        document.getElementById("resProfit").innerText = fmt(floatingProfit);
-        document.getElementById(
-          "resProfit"
-        ).className = `text-3xl font-extrabold my-3 ${
-          floatingProfit >= 0 ? "text-emerald-400" : "text-red-400"
-        }`;
-        const pill = document.getElementById("resPill");
-        pill.innerText =
-          (floatingProfit >= 0 ? "+" : "") + floatingPct.toFixed(2) + "%";
-        pill.className = `inline-block mx-auto px-4 py-1 rounded-full text-sm font-bold ${
-          floatingProfit >= 0
-            ? "bg-emerald-900/30 text-emerald-500"
-            : "bg-red-900/30 text-red-500"
-        }`;
-        document.getElementById("netBox").classList.remove("hidden");
-        document.getElementById("resNet").innerText = fmt(netProfit);
-
-        renderProfitChart(modalGross, marketValue);
-      }
-
-      function renderProfitChart(modal, market) {
-        const ctx = document.getElementById("profitChart").getContext("2d");
-        if (pChart) pChart.destroy();
-        const isProfit = market >= modal;
-        pChart = new Chart(ctx, {
-          type: "bar",
-          data: {
-            labels: ["Modal", "Pasar"],
-            datasets: [
-              {
-                data: [modal, market],
-                backgroundColor: ["#475569", isProfit ? "#10b981" : "#ef4444"],
-                borderRadius: 10,
-                barThickness: 50,
-              },
-            ],
-          },
-          options: {
-            responsive: true,
-            plugins: { legend: { display: false } },
-            scales: {
-              y: {
-                beginAtZero: true,
-                ticks: {
-                  color: "#64748b",
-                  callback: (v) => (v / 1000).toLocaleString() + "k",
-                },
-                grid: { color: "rgba(255,255,255,0.05)" },
-              },
-              x: { ticks: { color: "#64748b" }, grid: { display: false } },
-            },
-          },
-        });
-      }
-
-      // --- OTHER LOGIC ---
-      function addAvgRow() {
-        const div = document.createElement("div");
-        div.className = "flex gap-3 mt-3 items-center";
-        div.innerHTML = `<input type="text" inputmode="decimal" class="avg-p flex-1 input-field">
-                             <input type="text" inputmode="numeric" class="avg-l flex-1 input-field text-center">
-                             <button onclick="this.parentElement.remove(); calcAvg();" class="w-10 text-slate-500 hover:text-red-400"><i class="fa-solid fa-trash-can"></i></button>`;
-        document.getElementById("avg-list").appendChild(div);
-      }
-      function calcAvg() {
-        let tV = 0,
-          tL = 0;
-        document.querySelectorAll(".avg-p").forEach((p, i) => {
-          const vP = parseVal(p.value),
-            vL = parseVal(document.querySelectorAll(".avg-l")[i].value);
-          tV += vP * vL;
-          tL += vL;
-        });
-        document.getElementById("resAvg").innerText =
-          "Rp " + fmtDec(tL > 0 ? tV / tL : 0);
-        document.getElementById("resTotalLotAvg").innerText = tL;
-      }
-
-      function calcPosition() {
-        const cap = parseVal(document.getElementById("ps_cap").value);
-        const rPct = parseVal(document.getElementById("ps_risk").value);
-        const ent = parseVal(document.getElementById("ps_entry").value);
-        const sl = parseVal(document.getElementById("ps_sl").value);
-        if (ent <= sl) return alert("SL harus di bawah Entry!");
-        const rAmt = cap * (rPct / 100);
-        const maxLots = Math.floor(rAmt / (ent - sl) / 100);
-        document.getElementById("resMaxLot").innerText = maxLots + " Lot";
-        document.getElementById("resRiskAmount").innerText =
-          "Resiko: " + fmt(rAmt);
-      }
-
-      function calcDiv() {
-        const p = parseVal(document.getElementById("div_price").value);
-        const dps = parseVal(document.getElementById("div_dps").value);
-        const lot = parseVal(document.getElementById("div_lot").value);
-        const total = dps * lot * 100;
-        document.getElementById("resDivCash").innerText = fmt(total);
-        document.getElementById("resDivYield").innerText = `Yield: ${(
-          (dps / p) *
-          100
-        ).toFixed(2)}%`;
-      }
-
-      function calcComp() {
-        let init = parseVal(document.getElementById("comp_init").value);
-        const r = parseVal(document.getElementById("comp_rate").value) / 100;
-        const y = parseVal(document.getElementById("comp_year").value);
-        if (!init || !y) return;
-        let labels = ["0"],
-          data = [init],
-          cur = init;
-        for (let i = 1; i <= y; i++) {
-          cur *= 1 + r;
-          labels.push(i.toString());
-          data.push(Math.round(cur));
-        }
-        document.getElementById("resComp").innerText = fmt(cur);
-        const ctx = document.getElementById("compoundChart").getContext("2d");
-        if (compoundingChart) compoundingChart.destroy();
-        compoundingChart = new Chart(ctx, {
-          type: "line",
-          data: {
-            labels,
-            datasets: [
-              {
-                label: "Aset",
-                data,
-                borderColor: "#a855f7",
-                backgroundColor: "rgba(168, 85, 247, 0.1)",
-                fill: true,
-                tension: 0.4,
-              },
-            ],
-          },
-          options: {
-            plugins: { legend: { display: false } },
-            scales: {
-              y: { ticks: { color: "#64748b" } },
-              x: { ticks: { color: "#64748b" } },
-            },
-          },
-        });
-      }
-
-      function addToWatchlist() {
-        const code = document.getElementById("ws_code").value.toUpperCase();
-        const target = parseVal(document.getElementById("ws_target").value);
-        if (!code || !target) return;
-        watchlist.push({ code, target });
-        localStorage.setItem("stock_watchlist", JSON.stringify(watchlist));
-        document.getElementById("ws_code").value = "";
-        document.getElementById("ws_target").value = "";
-        renderWatchlist();
-      }
-
-      function renderWatchlist() {
-        const container = document.getElementById("watchlist-container");
-        container.innerHTML = "";
-        watchlist.forEach((item, i) => {
-          const div = document.createElement("div");
-          div.className =
-            "bg-slate-800/60 border border-slate-700 p-5 rounded-2xl flex justify-between items-center";
-          div.innerHTML = `<div><p class="text-xs font-bold text-slate-500 uppercase">${
-            item.code
-          }</p><h4 class="text-lg font-bold">Target: Rp ${item.target.toLocaleString()}</h4></div>
-                                 <button onclick="watchlist.splice(${i},1); localStorage.setItem('stock_watchlist', JSON.stringify(watchlist)); renderWatchlist();" class="text-slate-600 hover:text-red-400"><i class="fa-solid fa-trash-can"></i></button>`;
-          container.appendChild(div);
-        });
-      }
-
-      window.onload = () => {
-        const savedFees = localStorage.getItem("stock_fees");
-        if (savedFees) fees = JSON.parse(savedFees);
-        document.getElementById("set_fee_buy").value = fees.buy;
-        document.getElementById("set_fee_sell").value = fees.sell;
-        const savedWS = localStorage.getItem("stock_watchlist");
-        if (savedWS) watchlist = JSON.parse(savedWS);
-        renderWatchlist();
-      };
-    </script>
+    <script src="js/config.js"></script>
+    <script src="js/calculations.js"></script>
+    <script src="js/charts.js"></script>
+    <script src="js/storage.js"></script>
+    <script src="js/ui.js"></script>
+    <script src="js/app.js"></script>
   </body>
 </html>
